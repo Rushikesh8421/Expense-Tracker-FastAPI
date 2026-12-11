@@ -35,7 +35,7 @@ class Expense(TimestampMixin, Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     amount: Mapped[int] = mapped_column(Integer)
     category: Mapped[ExpenseCategory] = mapped_column()
-    expense_note: Mapped[Text | None] = mapped_column()
+    expense_note: Mapped[str | None] = mapped_column()
     
 
     # Foreign Key

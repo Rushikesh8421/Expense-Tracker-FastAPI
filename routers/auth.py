@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 router = APIRouter()
 
+
 @router.post("/register", status_code=201, response_model=UserRead)
 def register(user: UserCreate, db: Session = Depends(get_db)):
 
@@ -17,14 +18,10 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     )
 
     if existing is not None:
-        raise HTTPException(
-            status_code=409,
-            detail="Username already Exists!"
-        )
+        raise HTTPException(status_code=409, detail="Username already Exists!")
 
     new_user = models.User(
-        username = user.username,
-        hashed_password = hash_password(user.password)
+        username=user.username, hashed_password=hash_password(user.password)
     )
 
     db.add(new_user)
@@ -35,8 +32,8 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=Token)
 def login(
-    form_data: OAuth2PasswordRequestForm = Depends(), 
-    db: Session = Depends(get_db)):
+    form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+):
 
     user = db.scalar(
         select(models.User).where(models.User.username == form_data.username)
@@ -46,12 +43,13 @@ def login(
         raise HTTPException(
             status_code=401,
             detail="Incorrect username or password",
-            headers={"WWW-Authenticate": "Bearer"}
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     token = create_access_token(user.id)
     return {"access_token": token, "token_type": "bearer"}
 
-@router.get('/me', response_class=UserRead)
+
+@router.get("/me", response_model=UserRead)
 def read_me(current_user: models.User = Depends(get_current_user)):
     return current_user
