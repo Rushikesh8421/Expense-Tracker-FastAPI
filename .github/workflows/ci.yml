@@ -40,13 +40,13 @@ jobs:
       - uses: astral-sh/setup-uv@v5
 
       - name: Install dependencies
-        run: uv sync --frozen --no-install-project
+        run: uv sync --frozen
 
       - name: Create test database
         run: PGPASSWORD=ci_pass psql -h localhost -U ci_user -d ci_db -c "CREATE DATABASE ci_test_db;"
 
       - name: Run tests
-        run: uv run --no-sync pytest -v
+        run: uv run pytest -v
 
       - name: Build Docker image
         run: docker build -t expense-tracker .
