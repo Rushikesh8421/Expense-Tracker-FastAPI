@@ -46,7 +46,7 @@ jobs:
         run: PGPASSWORD=ci_pass psql -h localhost -U ci_user -d ci_db -c "CREATE DATABASE ci_test_db;"
 
       - name: Run tests
-        run: uv run pytest -v
+        run: uv run --no-sync pytest -v
 
       - name: Build Docker image
         run: docker build -t expense-tracker .
