@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci_user
+          POSTGRES_PASSWORD: ci_pass
+          POSTGRES_DB: ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci_user -d ci_db"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_USER: ci_user
+      POSTGRES_PASSWORD: ci_pass
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ci_db
+      TEST_POSTGRES_DB: ci_test_db
+      JWT_SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
+      ACCESS_TOKEN_EXPIRE_MINUTES: "30"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Create test database
+        run: PGPASSWORD=ci_pass psql -h localhost -U ci_user -d ci_db -c "CREATE DATABASE ci_test_db;"
+
+      - name: Run tests
+        run: uv run pytest -v
+
+      - name: Build Docker image
+        run: docker build -t expense-tracker .
