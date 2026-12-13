@@ -40,7 +40,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
 
       - name: Install dependencies
-        run: uv sync --frozen
+        run: uv sync --frozen --no-install-project
 
       - name: Create test database
         run: PGPASSWORD=ci_pass psql -h localhost -U ci_user -d ci_db -c "CREATE DATABASE ci_test_db;"
