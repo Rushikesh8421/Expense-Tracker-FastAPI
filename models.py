@@ -32,7 +32,7 @@ class ExpenseCategory(str, enum.Enum):
 class Expense(TimestampMixin, Base):
     __tablename__ = "expense"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
     amount: Mapped[int] = mapped_column(Integer)
     category: Mapped[ExpenseCategory] = mapped_column()
     expense_note: Mapped[str | None] = mapped_column()

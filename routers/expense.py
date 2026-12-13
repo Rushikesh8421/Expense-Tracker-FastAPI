@@ -10,7 +10,7 @@ router = APIRouter()
 
 @router.post("/expenses", status_code=201, response_model=ExpenseRead)
 def create_expense(
-    expense: ExpenseRead,
+    expense: ExpenseCreate,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(get_current_user),
 ):
@@ -29,12 +29,13 @@ def create_expense(
     return new_expense
 
 
-@router.get("/expense", response_model=list[ExpenseRead])
+@router.get("/expenses", response_model=list[ExpenseRead])
 def get_all_expenses(
-    db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)
+    db: Session = Depends(get_db), 
+    current_user: models.User = Depends(get_current_user)
 ):
 
-    return db.scalar(
+    return db.scalars(
         select(models.Expense).where(models.Expense.user_id == current_user.id)
     ).all()
 

@@ -1,9 +1,10 @@
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
+from models import ExpenseCategory
 
 class ExpenseCreate(BaseModel):
     amount: int
-    category: str
+    category: ExpenseCategory
     expense_note: str
 
 class ExpenseRead(BaseModel):

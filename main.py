@@ -8,4 +8,4 @@ app.include_router(expense.router)
 
 @app.get('/')
 def root():
-    return {'It\'s the Home Page!'}
+    return {"message": "It\'s the Home Page!"}

@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 from schemas import UserCreate, UserRead, Token
 from dependencies import get_db, get_current_user
 from security import hash_password, verify_password, create_access_token
 import models
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+
 
 router = APIRouter()
 
@@ -14,7 +16,7 @@ router = APIRouter()
 def register(user: UserCreate, db: Session = Depends(get_db)):
 
     existing = db.scalar(
-        select(user.username).where(models.User.username == user.username)
+        select(models.User).where(models.User.username == user.username)
     )
 
     if existing is not None:
